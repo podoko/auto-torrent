@@ -1,0 +1,25 @@
+# Nouvelles versions des images (docker-compose*.yml) et des actions GitHub, chaque
+# semaine. Versions mineures et correctifs : fusionnés automatiquement si la CI passe
+# (workflows/dependabot.yml). Versions majeures : la PR reste ouverte, c'est la
+# notification ; on la fusionne à la main (cf. CONTRIBUTING.md).
+# Délai de 7 jours : une image publiée par erreur ou compromise est en général retirée
+# avant d'être proposée.
+version: 2
+updates:
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # Les builds quotidiens de Jellyfin sont tagués par date (2026121421) :
+      # Dependabot les prendrait pour une version 2026121421.
+      - dependency-name: jellyfin/jellyfin
+        versions: [">= 1000"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

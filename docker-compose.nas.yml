@@ -1,0 +1,36 @@
+# Option : médias sur un partage NFS (NAS) au lieu du disque local.
+# Activée par setup.sh --nas, ou à la main dans .env :
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.nas.yml
+#
+# Un seul partage pour torrents/ et library/ : un hardlink ne traverse pas deux points
+# de montage. Les téléchargements en cours restent en local (INCOMPLETE_DIR).
+# Si le NAS est injoignable, les conteneurs qui montent nas-data refusent de démarrer :
+# c'est voulu, plutôt que d'écrire dans un dossier vide.
+services:
+  sonarr:
+    volumes:
+      - nas-data:/data
+  radarr:
+    volumes:
+      - nas-data:/data
+  qbittorrent:
+    volumes:
+      - nas-data:/data
+  jellyfin:
+    volumes:
+      - type: volume
+        source: nas-data
+        target: /data/library
+        read_only: true
+        volume:
+          subpath: library
+
+volumes:
+  nas-data:
+    driver: local
+    driver_opts:
+      type: nfs
+      # NAS_NFS_OPTS : NFSv3 + nolock par défaut (nombre de NAS grand public ne
+      # parlent pas NFSv4, et l'hôte n'a pas besoin de faire tourner rpc.statd).
+      o: "addr=${NAS_IP},${NAS_NFS_OPTS:-nfsvers=3,nolock,rw,hard,noatime}"
+      device: ":${NAS_NFS_PATH}"

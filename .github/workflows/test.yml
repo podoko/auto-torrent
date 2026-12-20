@@ -1,0 +1,48 @@
+name: Installation de bout en bout
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: shellcheck setup.sh
+      - run: python3 -m py_compile scripts/bootstrap.py
+      - run: for f in bootstrap/*/*.json; do python3 -m json.tool "$f" > /dev/null || exit 1; done
+      - run: |
+          cp .env.example .env
+          for f in "" ":docker-compose.nas.yml" ":docker-compose.gpu.yml" ":docker-compose.flaresolverr.yml"; do
+            COMPOSE_FILE="docker-compose.yml$f" docker compose config -q
+          done
+
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Sans --indexers : les sites publics sont trop instables pour un test automatique.
+      - run: ./setup.sh -y
+      - name: Relance (idempotence)
+        run: ./setup.sh -y
+      - name: Aucune alerte de santé
+        run: |
+          set -a; . ./.env; set +a
+          for app in "sonarr:8989:$SONARR_API_KEY" "radarr:7878:$RADARR_API_KEY"; do
+            IFS=: read -r name port key <<< "$app"
+            health=$(curl -fsS -H "X-Api-Key: $key" "http://localhost:$port/api/v3/health")
+            echo "$name : $health"
+            # Alertes tolérées : aucun indexeur (pas de --indexers en CI), mise à jour disponible.
+            echo "$health" | python3 -c 'import json,sys; bad=[h for h in json.load(sys.stdin) if h["source"] not in ("IndexerRssCheck","IndexerSearchCheck","IndexerStatusCheck","UpdateCheck")]; print(bad); sys.exit(1 if bad else 0)'
+          done
+      - if: failure()
+        run: docker compose logs --tail 100

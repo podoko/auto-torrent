@@ -1,0 +1,33 @@
+{
+  "rootFolders": ["/data/library/anime", "/data/library/series"],
+  "downloadClientCategory": {"tvCategory": "sonarr"},
+  "mediamanagement": {
+    "recycleBin": "/data/import/.recycle",
+    "copyUsingHardlinks": true,
+    "downloadPropersAndRepacks": "preferAndUpgrade",
+    "importExtraFiles": false
+  },
+  "naming": {
+    "renameEpisodes": true,
+    "replaceIllegalCharacters": true,
+    "colonReplacementFormat": 4,
+    "multiEpisodeStyle": 5,
+    "standardEpisodeFormat": "{Series Title} - S{season:00}E{episode:00} - {Episode Title} {Quality Full}",
+    "dailyEpisodeFormat": "{Series Title} - {Air-Date} - {Episode Title} {Quality Full}",
+    "animeEpisodeFormat": "{Series Title} - S{season:00}E{episode:00} - {Episode Title} {Quality Full}",
+    "seriesFolderFormat": "{Series Title}",
+    "seasonFolderFormat": "Season {season}",
+    "specialsFolderFormat": "Specials"
+  },
+  "metadata": {
+    "Kodi (XBMC) / Emby": {
+      "seriesMetadata": true, "seriesMetadataEpisodeGuide": false, "seriesMetadataUrl": true,
+      "episodeMetadata": true, "episodeImageThumb": false,
+      "seriesImages": true, "seasonImages": true, "episodeImages": true
+    }
+  },
+  "jellyfinNotificationEvents": {
+    "onDownload": true, "onUpgrade": true, "onRename": true, "onSeriesDelete": true,
+    "onEpisodeFileDelete": true, "onEpisodeFileDeleteForUpgrade": true
+  }
+}

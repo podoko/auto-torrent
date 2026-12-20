@@ -1,0 +1,12 @@
+# Option : transcodage matériel Jellyfin (Intel QSV / VAAPI, AMD VAAPI).
+# Activée par setup.sh --gpu, ou à la main dans .env :
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.gpu.yml
+# À activer ensuite dans Jellyfin : Tableau de bord > Lecture > Transcodage >
+# Accélération matérielle : VAAPI, périphérique /dev/dri/renderD128.
+services:
+  jellyfin:
+    devices:
+      - /dev/dri:/dev/dri
+    group_add:
+      # GID du groupe « render » de l'hôte : getent group render | cut -d: -f3
+      - "${RENDER_GID}"

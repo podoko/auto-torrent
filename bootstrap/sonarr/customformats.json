@@ -1,0 +1,128 @@
+[
+  {
+    "name": "FR",
+    "includeCustomFormatWhenRenaming": false,
+    "specifications": [
+      {
+        "name": "FR",
+        "implementation": "ReleaseTitleSpecification",
+        "negate": false,
+        "required": true,
+        "fields": [
+          {
+            "name": "value",
+            "value": "\\b(VOSTFR|SUBFRENCH|FRENCH|VF)\\b"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Tsundere-Raws",
+    "includeCustomFormatWhenRenaming": false,
+    "specifications": [
+      {
+        "name": "Tsundere-Raws",
+        "implementation": "ReleaseTitleSpecification",
+        "negate": false,
+        "required": true,
+        "fields": [
+          {
+            "name": "value",
+            "value": "Tsundere-Raws"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "KAF",
+    "includeCustomFormatWhenRenaming": false,
+    "specifications": [
+      {
+        "name": "KAF",
+        "implementation": "ReleaseTitleSpecification",
+        "negate": false,
+        "required": true,
+        "fields": [
+          {
+            "name": "value",
+            "value": "-KAF\\b"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Exclusions",
+    "includeCustomFormatWhenRenaming": false,
+    "specifications": [
+      {
+        "name": "Exclusions",
+        "implementation": "ReleaseTitleSpecification",
+        "negate": false,
+        "required": true,
+        "fields": [
+          {
+            "name": "value",
+            "value": "\\b(RAW|VOSTA|HardSub)\\b"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "MULTi-VF",
+    "includeCustomFormatWhenRenaming": false,
+    "specifications": [
+      {
+        "name": "MULTi-VF",
+        "implementation": "ReleaseTitleSpecification",
+        "negate": false,
+        "required": true,
+        "fields": [
+          {
+            "name": "value",
+            "value": "\\b(MULTi|VFF|VF2|VFQ|VFI|VF|TRUEFRENCH|FRENCH)\\b"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "VOSTFR",
+    "includeCustomFormatWhenRenaming": false,
+    "specifications": [
+      {
+        "name": "VOSTFR",
+        "implementation": "ReleaseTitleSpecification",
+        "negate": false,
+        "required": true,
+        "fields": [
+          {
+            "name": "value",
+            "value": "\\b(VOSTFR|SUBFRENCH)\\b"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Exclusions séries",
+    "includeCustomFormatWhenRenaming": false,
+    "specifications": [
+      {
+        "name": "Exclusions séries",
+        "implementation": "ReleaseTitleSpecification",
+        "negate": false,
+        "required": true,
+        "fields": [
+          {
+            "name": "value",
+            "value": "\\b(RAW|HardSub)\\b"
+          }
+        ]
+      }
+    ]
+  }
+]

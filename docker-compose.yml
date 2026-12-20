@@ -1,0 +1,126 @@
+# Stack de base : stockage local dans MEDIA_DIR (./media par défaut).
+# Options, à activer via COMPOSE_FILE dans .env (setup.sh s'en charge) :
+#   docker-compose.nas.yml  médias sur un partage NFS au lieu du disque local
+#   docker-compose.gpu.yml  transcodage matériel Jellyfin (Intel/AMD, /dev/dri)
+#   docker-compose.flaresolverr.yml  FlareSolverr, indexeurs derrière Cloudflare
+#
+# Règle d'or : sonarr, radarr et qbittorrent montent tous le même dossier sur /data,
+# au même chemin. C'est ce qui permet l'import par hardlink (pas de copie, pas de
+# double espace disque) et évite tout « remote path mapping ».
+#
+# Versions figées : bootstrap.py dépend des API de ces applications. Dependabot les
+# fait avancer (mineures fusionnées automatiquement si la CI passe, majeures laissées
+# en PR, cf. CONTRIBUTING.md). Jellyfin suit son tag majeur « 12 ».
+
+x-common-env: &common-env
+  PUID: ${PUID}
+  PGID: ${PGID}
+  TZ: ${TZ}
+  # Fichiers créés en 664 / dossiers en 775 : le groupe peut renommer et supprimer.
+  UMASK: "002"
+
+services:
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:3.1.0
+    environment:
+      <<: *common-env
+      # Clé d'API fixée à l'avance : setup.sh la génère dans .env, ce qui permet de
+      # relier les applications entre elles sans aller la chercher dans l'interface.
+      PROWLARR__AUTH__APIKEY: ${PROWLARR_API_KEY}
+    volumes:
+      - ./config/prowlarr:/config
+    ports:
+      - "${PROWLARR_PORT:-9696}:9696"
+    networks:
+      - arr
+    restart: unless-stopped
+
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:4.0.20
+    environment:
+      <<: *common-env
+      SONARR__AUTH__APIKEY: ${SONARR_API_KEY}
+    volumes:
+      - ./config/sonarr:/config
+      - ${MEDIA_DIR:-./media}:/data
+    ports:
+      - "${SONARR_PORT:-8989}:8989"
+    networks:
+      - arr
+    depends_on:
+      - qbittorrent
+      - prowlarr
+    restart: unless-stopped
+
+  radarr:
+    image: lscr.io/linuxserver/radarr:7.0.3
+    environment:
+      <<: *common-env
+      RADARR__AUTH__APIKEY: ${RADARR_API_KEY}
+    volumes:
+      - ./config/radarr:/config
+      - ${MEDIA_DIR:-./media}:/data
+    ports:
+      - "${RADARR_PORT:-7878}:7878"
+    networks:
+      - arr
+    depends_on:
+      - qbittorrent
+      - prowlarr
+    restart: unless-stopped
+
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:5.3.1
+    environment:
+      <<: *common-env
+      # Même port des deux côtés du mapping : qBittorrent 5.x valide le header Host,
+      # un port différent à l'extérieur ferait échouer toute authentification.
+      WEBUI_PORT: ${QBT_PORT:-8081}
+      TORRENTING_PORT: ${TORRENT_PORT:-6881}
+    volumes:
+      - ./config/qbittorrent:/config
+      - ${MEDIA_DIR:-./media}:/data
+      # Téléchargements en cours, toujours sur le disque local : un torrent écrit ses
+      # morceaux dans le désordre, ce qu'un partage réseau (mode NAS) encaisse mal. qBittorrent
+      # déplace le fichier vers /data/torrents une fois terminé.
+      - ${INCOMPLETE_DIR:-./media/incomplete}:/incomplete
+    ports:
+      - "${QBT_PORT:-8081}:${QBT_PORT:-8081}"
+      - "${TORRENT_PORT:-6881}:${TORRENT_PORT:-6881}/tcp"
+      - "${TORRENT_PORT:-6881}:${TORRENT_PORT:-6881}/udp"
+    networks:
+      - arr
+    restart: unless-stopped
+
+  jellyfin:
+    # Image officielle, suivie par son tag majeur. Elle ne gère ni PUID/PGID (d'où
+    # « user ») ni UMASK.
+    image: jellyfin/jellyfin:12
+    user: "${PUID}:${PGID}"
+    environment:
+      TZ: ${TZ}
+      # Tout l'état de Jellyfin sous /config (base dans /config/data) : un seul
+      # dossier à sauvegarder.
+      JELLYFIN_CONFIG_DIR: /config
+      JELLYFIN_DATA_DIR: /config/data
+      JELLYFIN_LOG_DIR: /config/log
+      JELLYFIN_CACHE_DIR: /config/cache
+      XDG_CACHE_HOME: /config/cache
+      # URL annoncée aux clients du réseau local (TV, mobile).
+      JELLYFIN_PublishedServerUrl: ${JELLYFIN_URL:-http://${HOST_IP:-localhost}:${JELLYFIN_PORT:-8096}}
+    volumes:
+      - ./config/jellyfin:/config
+      # Bibliothèque en lecture seule : Jellyfin n'a aucune raison d'y écrire,
+      # ses métadonnées et jaquettes vont dans /config.
+      - ${MEDIA_DIR:-./media}/library:/data/library:ro
+    ports:
+      - "${JELLYFIN_PORT:-8096}:8096"
+      # Auto-découverte du serveur par les clients du réseau local.
+      - "${JELLYFIN_DISCOVERY_PORT:-7359}:7359/udp"
+    networks:
+      - arr
+    restart: unless-stopped
+
+networks:
+  arr:
+    driver: bridge

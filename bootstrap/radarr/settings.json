@@ -1,0 +1,28 @@
+{
+  "rootFolders": ["/data/library/movies"],
+  "downloadClientCategory": {"movieCategory": "radarr"},
+  "mediamanagement": {
+    "recycleBin": "/data/import/.recycle",
+    "copyUsingHardlinks": true,
+    "downloadPropersAndRepacks": "preferAndUpgrade",
+    "importExtraFiles": true,
+    "extraFileExtensions": "srt"
+  },
+  "naming": {
+    "renameMovies": true,
+    "replaceIllegalCharacters": true,
+    "colonReplacementFormat": "smart",
+    "standardMovieFormat": "{Movie Title} ({Release Year}) {Quality Full}",
+    "movieFolderFormat": "{Movie Title} ({Release Year})"
+  },
+  "metadata": {
+    "Kodi (XBMC) / Emby": {
+      "movieMetadata": true, "useMovieNfo": false, "movieMetadataLanguage": 1,
+      "movieMetadataURL": false, "addCollectionName": true, "movieImages": true
+    }
+  },
+  "jellyfinNotificationEvents": {
+    "onDownload": true, "onUpgrade": true, "onRename": true, "onMovieDelete": true,
+    "onMovieFileDelete": true, "onMovieFileDeleteForUpgrade": true
+  }
+}

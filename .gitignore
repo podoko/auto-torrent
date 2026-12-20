@@ -1,0 +1,14 @@
+# Contient les API keys, la base Sonarr et le mot de passe qBittorrent
+config/
+
+# Téléchargements et bibliothèque
+media/
+
+# Identifiants (voir .env.example)
+.env
+
+# Cache Python
+__pycache__/
+
+# Surcharges locales du compose (cf. docs/exploitation.md)
+docker-compose.perso.yml

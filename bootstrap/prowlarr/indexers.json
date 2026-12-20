@@ -1,0 +1,14 @@
+[
+  {
+    "_comment": "Indexeurs publics ajoutés par ./setup.sh --indexers. definitionName : nom de la définition dans Prowlarr ; fields : réglages propres à l'indexeur.",
+    "name": "Nyaa.si",
+    "definitionName": "nyaasi",
+    "fields": {"prefer_magnet_links": true}
+  },
+  {
+    "_comment": "top100 = 1 (Movies/TV) : avec « All », le test de Radarr échoue faute de film dans le flux récent et l'indexeur n'est pas synchronisé.",
+    "name": "The Pirate Bay",
+    "definitionName": "thepiratebay",
+    "fields": {"top100": 1}
+  }
+]

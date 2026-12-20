@@ -1,0 +1,13 @@
+# Option : FlareSolverr, pour les indexeurs protégés par Cloudflare (cf. docs/indexeurs.md).
+# Ajouter « :docker-compose.flaresolverr.yml » à COMPOSE_FILE dans .env.
+# Joignable seulement par les autres conteneurs (http://flaresolverr:8191) : aucun port
+# publié sur la machine.
+services:
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:v3.5.2
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      LOG_LEVEL: info
+    networks:
+      - arr
+    restart: unless-stopped

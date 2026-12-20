@@ -1,0 +1,56 @@
+[
+  {
+    "name": "FR",
+    "includeCustomFormatWhenRenaming": false,
+    "specifications": [
+      {
+        "name": "FR",
+        "implementation": "ReleaseTitleSpecification",
+        "negate": false,
+        "required": true,
+        "fields": [
+          {
+            "name": "value",
+            "value": "\\b(VOSTFR|SUBFRENCH|TRUEFRENCH|FRENCH|VOF|VF[FQI2]?)\\b"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Exclusions",
+    "includeCustomFormatWhenRenaming": false,
+    "specifications": [
+      {
+        "name": "Exclusions",
+        "implementation": "ReleaseTitleSpecification",
+        "negate": false,
+        "required": true,
+        "fields": [
+          {
+            "name": "value",
+            "value": "\\b(RAW|VOSTA|HardSub)\\b"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "MULTi",
+    "includeCustomFormatWhenRenaming": false,
+    "specifications": [
+      {
+        "name": "MULTi",
+        "implementation": "ReleaseTitleSpecification",
+        "negate": false,
+        "required": true,
+        "fields": [
+          {
+            "name": "value",
+            "value": "\\b(MULTi\\d?|Multi-Audio)\\b"
+          }
+        ]
+      }
+    ]
+  }
+]
