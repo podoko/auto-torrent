@@ -53,7 +53,7 @@ services:
     restart: unless-stopped
 
   radarr:
-    image: lscr.io/linuxserver/radarr:7.0.3
+    image: lscr.io/linuxserver/radarr:7.1.2
     environment:
       <<: *common-env
       RADARR__AUTH__APIKEY: ${RADARR_API_KEY}
