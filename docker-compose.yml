@@ -70,7 +70,7 @@ services:
     restart: unless-stopped
 
   qbittorrent:
-    image: lscr.io/linuxserver/qbittorrent:5.3.1
+    image: lscr.io/linuxserver/qbittorrent:5.3.2
     environment:
       <<: *common-env
       # Même port des deux côtés du mapping : qBittorrent 5.x valide le header Host,
